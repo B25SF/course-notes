@@ -1,0 +1,14 @@
+{
+  "name": "data100-notes-demos",
+  "private": true,
+  "description": "Kernel-free anywidget demos for the Data 100 course notes",
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs",
+    "watch": "node build.mjs --watch"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2",
+    "manim-web": "0.42.0"
+  }
+}

@@ -111,6 +111,13 @@ Assume this process (re-color and re-set centers) repeats for a few more iterati
 
 After this iteration, the center stays still and does not move at all. Thus, we have **converged**, and the clustering is complete!
 
+The steps below start K-Means on six points and compute the distances for the first assignment. Use **Next →** and **←** to step through.
+
+```{anywidget} ../_widgets/kmeans_steps.js
+:class: col-page-right
+{}
+```
+
 ::: {note} 
 
 **K-Means** is a completely different algorithm than **K-Nearest Neighbors**. K-means is used for *clustering*, where each point is assigned to one of $K$ clusters. On the other hand, K-Nearest Neighbors is used for *classification* (or, less often, regression), and the predicted value is typically the most common class among the $K$-nearest data points in the training set.
@@ -146,6 +153,13 @@ In the example above:
 * Calculated distortion: $\frac{0.47^2 + 0.19^2 + 0.34^2}{3} + \frac{0.25^2 + 0.58^2 + 0.36^2 + 0.44^2}{4} \approx 0.305$
 
 Switching back to the four-cluster example at the beginning of this section, `random.seed(25)` had an inertia of `44.88`, `random.seed(29)` had an inertia of `45.87`, and `random.seed(40)` had an inertia of `54.27`. It seems that the best clustering output was `random.seed(25)` with an inertia of `44.88`!
+
+In the playground below, drag the centers or the points, then press **Iterate** until K-Means converges. Different starting centers can give different clusterings with different inertia.
+
+```{anywidget} ../_widgets/kmeans_playground.js
+:class: col-page-right
+{}
+```
 
 ### Overfitting in K-Means
 
@@ -243,6 +257,13 @@ Agglomerative clustering is one form of "hierarchical clustering." It is interpr
 ![Hierarchical clustering dendrogram example 1.](images/dendro_1.png)
 
 ![Hierarchical clustering dendrogram example 2](images/dendro_2.png)
+
+In the playground below, drag the points, change the linkage, and move the cut height to see the dendrogram and the clusters change.
+
+```{anywidget} ../_widgets/hier_playground.js
+:class: col-page-right
+{}
+```
 
 ## Choosing a Clustering Algorithm
 
