@@ -6,9 +6,13 @@ Visualizations from [data100-viz](https://github.com/B25SF/data100-viz) that run
 
 | Widget | Source in data100-viz |
 |---|---|
-| `kmeans_steps` | 05-pca-clustering, K-Means tab, steps 1–3 |
-| `kmeans_playground` | 05-pca-clustering, K-Means playground tab |
-| `hier_playground` | 05-pca-clustering, Hierarchical playground tab |
+| `kmeans_steps_mpl` | 05-pca-clustering, K-Means tab, steps 1–3 |
+| `kmeans_playground_mpl` | 05-pca-clustering, K-Means playground tab |
+| `hier_playground_mpl` | 05-pca-clustering, Hierarchical playground tab |
+
+The `_mpl` widgets are the ones in the chapter. They are plain SVG + HTML, styled like the notes' matplotlib
+figures. `kmeans_steps`, `kmeans_playground` and `hier_playground` (no suffix) are the first version, built on
+manim-web. They are still built, for comparison, but aren't embedded.
 
 ## Build
 
@@ -37,17 +41,20 @@ After editing `demos/src/`, run `npm run build` again and reload the page.
 ## Using a widget in a chapter
 
 ````md
-```{anywidget} ../_widgets/kmeans_playground.js
-:class: col-page-right
+```{anywidget} ../_widgets/kmeans_playground_mpl.js
 {}
 ```
 ````
 
 The path is relative to the chapter file. The JSON body is the widget's model; these widgets have no settings.
+Without a `:class:`, the widget is as wide as the text column, like the figures.
 
 ## Layout
 
-- `src/demos/*.js`: one entry per widget. Each calls `mount()` with the tab it shows.
+- `src/demos/*_mpl.js`: the matplotlib-style widgets, one file each.
+- `src/mpl/fig.js`: what they share: page setup, KaTeX, SVG axes, markers, dragging, and the flying-number
+  animation.
+- `src/demos/*.js` (no suffix): the manim-web widgets. Each calls `mount()` with the tab it shows.
 - `src/lib/pca_clustering.js`: the 05-pca-clustering page code, copied from data100-viz and wrapped in
   `mount(el, ...)`. Lines changed for the port are marked `PORT:`.
 - `src/lib/shell.js`: the page's HTML and CSS around the canvas.

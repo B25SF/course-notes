@@ -111,10 +111,9 @@ Assume this process (re-color and re-set centers) repeats for a few more iterati
 
 After this iteration, the center stays still and does not move at all. Thus, we have **converged**, and the clustering is complete!
 
-The steps below start K-Means on six points and compute the distances for the first assignment. Use **Next →** and **←** to step through.
+The steps below start K-Means on six points and compute the distances for the first assignment. Use **Next** and **Back** to step through.
 
-```{anywidget} ../_widgets/kmeans_steps.js
-:class: col-page-right
+```{anywidget} ../_widgets/kmeans_steps_mpl.js
 {}
 ```
 
@@ -156,8 +155,7 @@ Switching back to the four-cluster example at the beginning of this section, `ra
 
 In the playground below, drag the centers or the points, then press **Iterate** until K-Means converges. Different starting centers can give different clusterings with different inertia.
 
-```{anywidget} ../_widgets/kmeans_playground.js
-:class: col-page-right
+```{anywidget} ../_widgets/kmeans_playground_mpl.js
 {}
 ```
 
@@ -260,8 +258,7 @@ Agglomerative clustering is one form of "hierarchical clustering." It is interpr
 
 In the playground below, drag the points, change the linkage, and move the cut height to see the dendrogram and the clusters change.
 
-```{anywidget} ../_widgets/hier_playground.js
-:class: col-page-right
+```{anywidget} ../_widgets/hier_playground_mpl.js
 {}
 ```
 

@@ -10,6 +10,9 @@
 // src/lib/mathjax.js for why) and replaces every other one with a module that throws; the demos
 // don't use those features.
 //
+// The *_mpl widgets (src/demos/*_mpl.js, helpers in src/mpl/) are plain SVG + DOM and don't use
+// manim-web; the plugin below doesn't touch them.
+//
 // Usage:
 //   node build.mjs                    build every demo
 //   node build.mjs kmeans_playground  build only the named demo(s)
@@ -83,5 +86,6 @@ if (watch) {
   await ctx.watch();
 } else {
   await esbuild.build(options);
-  if (!stubbed) throw new Error("no manim-web dynamic imports were stubbed: did manim-web change how it loads MathJax?");
+  // the *_mpl widgets don't use manim-web; only check when a manim-web widget was built
+  if (!stubbed && names.some((n) => !n.endsWith("_mpl"))) throw new Error("no manim-web dynamic imports were stubbed: did manim-web change how it loads MathJax?");
 }

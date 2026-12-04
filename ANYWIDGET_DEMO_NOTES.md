@@ -6,7 +6,41 @@ browser with no kernel. Build and preview steps are in [demos/README.md](demos/R
 
 Source: data100-viz `05-pca-clustering/src/main.js` and `src/index.html` at local commit `bd0f71f`.
 
-## Result per widget
+## Matplotlib-style version (what the chapter now uses)
+
+`clustering.md` now embeds `kmeans_steps_mpl`, `kmeans_playground_mpl` and `hier_playground_mpl`. They redraw the
+same three views as plain SVG + HTML in the style of the notes' matplotlib/seaborn figures: white background,
+light grid, thin dark spines, tab10 colors, small round markers with white edges, "X" markers for centers,
+DejaVu Sans–like axis text, and light HTML controls. Math is KaTeX (one copy from jsDelivr, shared by all
+widgets). There is no manim-web, WebGL or MathJax. The manim-web versions below are still built, for comparison,
+but aren't embedded.
+
+| | manim-web version | matplotlib-style version |
+|---|---|---|
+| Size per widget (gzip -9) | ~403 KB | ~5 KB (+ KaTeX from jsDelivr, shared) |
+| MathJax from jsDelivr | 0.7 MB (or 3.6 MB) | none |
+| Width | `col-page-right` (wider than the text) | the body column, like the text and the PNG figures (679 px at a 1280 px window) |
+| Code | 1239-line copy of `main.js` + shell | `src/mpl/fig.js` (shared helpers, ~320 lines) + ~185 lines per widget |
+
+- **Flying numbers.** In `kmeans_steps` step 3, B's coordinates (from the point table) and each center's
+  coordinates (from the readout) fly into $d^2(B, c)$, with a light highlight while they move (0.75 s, Web
+  Animations API). In `kmeans_playground`, each **Iterate** flies the averages into the centers' coordinates while
+  the centers move there.
+- **Steps.** Back is instant. Next during an animation finishes the current step at once. Replay replays the current
+  step.
+- **Dark mode.** The figure stays white, like the PNG figures.
+- Everything lives inside `render()`. Each widget returns a cleanup function that stops its animations and empties
+  `el`. Tested with two copies of each widget on one page and with cleanup during an animation.
+- **Differences from data100-viz.** These widgets have no canvas hover tooltips (points and centers get a native
+  `title` tooltip with their coordinates instead), no keyboard shortcuts, and no step dots. The step widget opens on
+  step 1 without the intro animation (axes drawing in). Colors are tab10 instead of 3Blue1Brown's.
+  `hier_playground` has no flying numbers: its numbers change on every drag, so nothing waits to be computed.
+  The behavior is otherwise the same: the data, the 0.5-grid snapping, the converged check, inertia, the
+  dendrogram scaling and the merge table.
+
+## The manim-web version (first demo)
+
+### Result per widget
 
 | Widget | Where in clustering.md | Status |
 |---|---|---|
