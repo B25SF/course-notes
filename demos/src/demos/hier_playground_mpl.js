@@ -4,7 +4,7 @@
 //
 // Model: {} (no settings)
 
-import { setup, tex, svg, subLabel, axes, pointMarker, draggable, niceTicks, COL, INK } from '../mpl/fig.js';
+import { setup, tex, svg, subLabel, axes, pointMarker, draggable, niceTicks, d2, fmt, COL, INK } from '../mpl/fig.js';
 
 const START = { A: [7, 9], B: [4, 4], C: [0, 3], D: [9, 9], E: [3, 4], F: [5, 5] };
 const NAMES = Object.keys(START);
@@ -13,8 +13,6 @@ const COLORS = [COL.blue, COL.orange, COL.green, COL.red, COL.purple, COL.brown]
 const ABOVE = '#a8a8a8'; // merges above the cut
 const LO = -0.5,
   HI = 10.5;
-const d2 = (p, q) => (p[0] - q[0]) ** 2 + (p[1] - q[1]) ** 2;
-const fmt = (x) => String(Math.round(x * 100) / 100);
 
 // Agglomerative clustering, copied from data100-viz: returns the merges in order, the tree, and the leaf order.
 function hacCompute(pts, linkage) {

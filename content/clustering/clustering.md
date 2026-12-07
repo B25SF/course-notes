@@ -111,7 +111,7 @@ Assume this process (re-color and re-set centers) repeats for a few more iterati
 
 After this iteration, the center stays still and does not move at all. Thus, we have **converged**, and the clustering is complete!
 
-The steps below start K-Means on six points and compute the distances for the first assignment. Use **Next** and **Back** to step through.
+The steps below run K-Means on six points until it converges. Use **Next** and **Back**, or the ← and → keys, to step through.
 
 ```{anywidget} ../_widgets/kmeans_steps_mpl.js
 {}

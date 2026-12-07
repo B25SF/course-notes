@@ -6,7 +6,7 @@ Visualizations from [data100-viz](https://github.com/B25SF/data100-viz) that run
 
 | Widget | Source in data100-viz |
 |---|---|
-| `kmeans_steps_mpl` | 05-pca-clustering, K-Means tab, steps 1–3 |
+| `kmeans_steps_mpl` | 05-pca-clustering, K-Means tab, all six steps |
 | `kmeans_playground_mpl` | 05-pca-clustering, K-Means playground tab |
 | `hier_playground_mpl` | 05-pca-clustering, Hierarchical playground tab |
 

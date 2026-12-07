@@ -4,6 +4,9 @@ A proof of concept on the `anywidget-demo` branch of this fork. Three visualizat
 05-pca-clustering topic run as anywidgets in `content/clustering/clustering.md`. They run in the reader's
 browser with no kernel. Build and preview steps are in [demos/README.md](demos/README.md).
 
+On this branch, `myst.yml` lists only the clustering chapter, so the demo site is that one page. Restore the full
+table of contents before merging anything back.
+
 Source: data100-viz `05-pca-clustering/src/main.js` and `src/index.html` at local commit `bd0f71f`.
 
 ## Matplotlib-style version (what the chapter now uses)
@@ -20,20 +23,22 @@ but aren't embedded.
 | Size per widget (gzip -9) | ~403 KB | ~5 KB (+ KaTeX from jsDelivr, shared) |
 | MathJax from jsDelivr | 0.7 MB (or 3.6 MB) | none |
 | Width | `col-page-right` (wider than the text) | the body column, like the text and the PNG figures (679 px at a 1280 px window) |
-| Code | 1239-line copy of `main.js` + shell | `src/mpl/fig.js` (shared helpers, ~320 lines) + ~185 lines per widget |
+| Code | 1239-line copy of `main.js` + shell | `src/mpl/fig.js` (shared helpers, ~320 lines) + ~140–355 lines per widget |
 
-- **Flying numbers.** In `kmeans_steps` step 3, B's coordinates (from the point table) and each center's
-  coordinates (from the readout) fly into $d^2(B, c)$, with a light highlight while they move (0.75 s, Web
-  Animations API). In `kmeans_playground`, each **Iterate** flies the averages into the centers' coordinates while
-  the centers move there.
+- **Flying numbers.** `kmeans_steps` has all six steps of the data100-viz K-Means tab. In the assign steps, each
+  point's and center's coordinates fly into $d^2$; in the update step, the cluster's coordinates fly into each
+  average, and the averages into the new centers. Each number gets a light highlight while it moves (Web Animations
+  API). In `kmeans_playground`, each **Iterate** flies the averages into the centers' coordinates while the centers
+  move there.
 - **Steps.** Back is instant. Next during an animation finishes the current step at once. Replay replays the current
   step.
 - **Dark mode.** The figure stays white, like the PNG figures.
 - Everything lives inside `render()`. Each widget returns a cleanup function that stops its animations and empties
   `el`. Tested with two copies of each widget on one page and with cleanup during an animation.
-- **Differences from data100-viz.** These widgets have no canvas hover tooltips (points and centers get a native
-  `title` tooltip with their coordinates instead), no keyboard shortcuts, and no step dots. The step widget opens on
-  step 1 without the intro animation (axes drawing in). Colors are tab10 instead of 3Blue1Brown's.
+- **Hover and keys.** Hovering a point shows its coordinates and its squared distance to each center. The step
+  widget has step dots and takes ← / → while it has focus.
+- **Differences from data100-viz.** The step widget opens on step 1 without the intro animation (axes drawing in).
+  Colors are tab10 instead of 3Blue1Brown's.
   `hier_playground` has no flying numbers: its numbers change on every drag, so nothing waits to be computed.
   The behavior is otherwise the same: the data, the 0.5-grid snapping, the converged check, inertia, the
   dendrogram scaling and the merge table.

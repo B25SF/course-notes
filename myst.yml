@@ -11,30 +11,6 @@ project:
   numbering:
     equations: false
   toc:
-      - file: content/index.md
-      - file: content/new_intro/new_intro.ipynb
-      - file: content/new_eda_1/new_eda_1.ipynb
-      - file: content/new_eda_2/new_eda_2.ipynb
-      - file: content/new_eda_3/new_eda_3.ipynb
-      - file: content/new_eda_4/new_eda_4.ipynb
-      - file: content/new_eda_5/new_eda_5.ipynb
-      - file: content/regex/regex.ipynb
-      - file: content/visualization_1/visualization_1.ipynb
-      - file: content/visualization_2/visualization_2.ipynb
-      - file: content/sampling/sampling.ipynb
-      - file: content/modeling_slr/modeling_slr.ipynb
-      - file: content/constant_model_loss_transformations/loss_transformations.ipynb
-      - file: content/ols/ols.ipynb
-      - file: content/gradient_descent/gradient_descent.ipynb
-      - file: content/feature_engineering/feature_engineering.ipynb
-      - file: content/case_study_HCE/case_study_HCE.md
-      - file: content/cv_regularization/cv_reg.ipynb
-      - file: content/probability_1/probability_1.md
-      - file: content/probability_2/probability_2.md
-      - file: content/inference_causality/inference_causality.ipynb
-      - file: content/logistic_regression_1/logistic_reg_1.ipynb
-      - file: content/logistic_regression_2/logistic_reg_2.ipynb
-      - file: content/pca/pca.ipynb
       - file: content/clustering/clustering.md
 
 site:
@@ -42,5 +18,5 @@ site:
   options:
     favicon: assets/images/data100_logo.png
     logo: assets/images/data100_logo.png
-    logo_text: "Data 100 Course Notes"
+    logo_text: "Data 100 Course Notes · anywidget demo"
     hide_authors: true

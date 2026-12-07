@@ -47,6 +47,10 @@ input[type=range] { accent-color: ${COL.blue}; width: 180px; }
 .fly { position: absolute; left: 0; top: 0; margin: 0; pointer-events: none; white-space: nowrap; z-index: 3; }
 /* a number on its way, and where it came from, get a soft highlight */
 .fly, .fly-src { background: #fff1a8; border-radius: 2px; box-shadow: 0 0 0 2px #fff1a8; }
+/* hover annotation, like a matplotlib annotate() box */
+.tip { position: absolute; z-index: 4; pointer-events: none; white-space: nowrap; background: #fff; color: ${INK};
+  border: 1px solid #808080; border-radius: 4px; padding: 3px 7px; font-size: 12.5px; line-height: 1.4;
+  font-family: "DejaVu Sans", "Bitstream Vera Sans", ui-sans-serif, system-ui, sans-serif; }
 `;
 
 /** Put the widget's CSS and root element into `el`. Returns the root (.fig). */
@@ -208,6 +212,36 @@ export function centerMarker(parent, color, labelHtml) {
   };
 }
 
+/**
+ * A hover box for markers. tip.attach(marker.g, () => html) shows it beside the marker's dot while the
+ * pointer is over it (not while a button is held, so not during a drag). tip.hide() hides it.
+ */
+export function tooltip(root) {
+  const box = document.createElement('div');
+  box.className = 'tip';
+  box.hidden = true;
+  root.appendChild(box);
+  const hide = () => (box.hidden = true);
+  function show(node, html) {
+    box.innerHTML = html;
+    box.hidden = false;
+    const rr = root.getBoundingClientRect(),
+      b = (node.querySelector('.dot') || node).getBoundingClientRect();
+    let x = b.right - rr.left + 8;
+    if (x + box.offsetWidth > rr.width) x = b.left - rr.left - 8 - box.offsetWidth; // no room on the right
+    box.style.left = `${x}px`;
+    box.style.top = `${Math.max(0, (b.top + b.bottom) / 2 - rr.top - box.offsetHeight / 2)}px`;
+  }
+  return {
+    hide,
+    attach(node, html) {
+      node.addEventListener('pointerenter', (e) => !e.buttons && show(node, html()));
+      node.addEventListener('pointerleave', hide);
+      node.addEventListener('pointerdown', hide);
+    },
+  };
+}
+
 /** Make `node` draggable. onMove gets the pointer position in SVG units of `svgRoot`. */
 export function draggable(svgRoot, node, onMove, enabled = () => true) {
   node.classList.add('drag');
@@ -228,6 +262,77 @@ export function draggable(svgRoot, node, onMove, enabled = () => true) {
     node.addEventListener('pointerup', up);
     node.addEventListener('pointercancel', up);
   });
+}
+
+// ─────────────── K-Means ───────────────
+export const d2 = (p, q) => (p[0] - q[0]) ** 2 + (p[1] - q[1]) ** 2;
+export const fmt = (x) => String(Math.round(x * 100) / 100); // at most 2 decimals, as in data100-viz
+export const mean = (ns, pts) => [0, 1].map((a) => ns.reduce((s, n) => s + pts[n][a], 0) / ns.length);
+/** Each point joins its closer center (ties go to the first). Returns {name: 0 or 1}. */
+export const assign = (pts, cs) =>
+  Object.fromEntries(Object.keys(pts).map((n) => [n, d2(pts[n], cs[0]) <= d2(pts[n], cs[1]) ? 0 : 1]));
+/** {name: k} → [names in cluster 0, names in cluster 1] */
+export const groups = (a) => [0, 1].map((k) => Object.keys(a).filter((n) => a[n] === k));
+
+/** Hover text for point n: its coordinates and its squared distance to each center (✓ on the closer one). */
+export function distTip(n, p, cs, colors, names) {
+  let h = `<b>${n}</b> = (${p.join(', ')})`;
+  if (cs) {
+    const ds = cs.map((c) => d2(p, c));
+    h += ds
+      .map((d, k) => `<div style="color:${colors[k]}">d²(${n}, c<sub>${names[k]}</sub>) = ${fmt(d)}${d === Math.min(...ds) ? ' ✓' : ''}</div>`)
+      .join('');
+  }
+  return h;
+}
+
+// the part of the axes closer to c1 than to c2 (the plot rectangle clipped by the perpendicular bisector)
+function halfBox(c1, c2, [x0, x1], [y0, y1]) {
+  const poly = [[x0, y0], [x1, y0], [x1, y1], [x0, y1]];
+  const f = (p) => d2(p, c2) - d2(p, c1);
+  const out = [];
+  poly.forEach((a, i) => {
+    const b = poly[(i + 1) % 4],
+      fa = f(a),
+      fb = f(b);
+    if (fa >= 0) out.push(a);
+    if (fa >= 0 !== fb >= 0) {
+      const t = fa / (fa - fb);
+      out.push([a[0] + t * (b[0] - a[0]), a[1] + t * (b[1] - a[1])]);
+    }
+  });
+  return out;
+}
+
+// the part of the perpendicular bisector of c1 and c2 that lies inside the axes
+function bisector(c1, c2, lims) {
+  const m = [(c1[0] + c2[0]) / 2, (c1[1] + c2[1]) / 2],
+    d = [-(c2[1] - c1[1]), c2[0] - c1[0]];
+  let t0 = -1e9,
+    t1 = 1e9;
+  for (const k of [0, 1]) {
+    if (Math.abs(d[k]) < 1e-12) continue;
+    const a = (lims[k][0] - m[k]) / d[k],
+      b = (lims[k][1] - m[k]) / d[k];
+    t0 = Math.max(t0, Math.min(a, b));
+    t1 = Math.min(t1, Math.max(a, b));
+  }
+  return [t0, t1].map((t) => [m[0] + d[0] * t, m[1] + d[1] * t]);
+}
+
+/** Shade each center's half of the axes and draw the dashed boundary, in ax.under. Returns the new elements. */
+export function regions(ax, cs, colors) {
+  if (d2(cs[0], cs[1]) <= 1e-9) return [];
+  const P = (p) => [ax.X(p[0]), ax.Y(p[1])];
+  const out = [];
+  [0, 1].forEach((k) => {
+    const v = halfBox(cs[k], cs[1 - k], ax.xlim, ax.ylim);
+    if (v.length >= 3)
+      out.push(svg('polygon', { points: v.map((p) => P(p).join(',')).join(' '), fill: colors[k], 'fill-opacity': 0.09 }, ax.under));
+  });
+  const [a, b] = bisector(cs[0], cs[1], [ax.xlim, ax.ylim]).map(P);
+  out.push(svg('line', { x1: a[0], y1: a[1], x2: b[0], y2: b[1], stroke: COL.grey, 'stroke-width': 1.2, 'stroke-dasharray': '5 3' }, ax.under));
+  return out;
 }
 
 // ─────────────── animation ───────────────
